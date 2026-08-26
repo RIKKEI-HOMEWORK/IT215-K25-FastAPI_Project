@@ -23,14 +23,14 @@ from app.services.project_service import (
     update_project,
 )
 
-router = APIRouter(prefix="/projects", tags=["Projects"])
+router = APIRouter(prefix="/projects", tags=["Dự án"])
 
 
 @router.post(
     "",
     response_model=ProjectResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Create a project and become OWNER",
+    summary="Tạo dự án và trở thành chủ sở hữu",
 )
 def create_project_endpoint(
     payload: ProjectCreate,
@@ -44,7 +44,7 @@ def create_project_endpoint(
 @router.get(
     "",
     response_model=list[ProjectResponse],
-    summary="List projects the current user belongs to",
+    summary="Danh sách dự án mà người dùng hiện tại tham gia",
 )
 def list_projects_endpoint(
     db: Session = Depends(get_db),
@@ -57,7 +57,7 @@ def list_projects_endpoint(
 @router.get(
     "/{project_id}",
     response_model=ProjectResponse,
-    summary="Get a project (project member)",
+    summary="Lấy thông tin dự án (thành viên dự án)",
 )
 def get_project_endpoint(
     project: Project = Depends(require_project_member),
@@ -68,7 +68,7 @@ def get_project_endpoint(
 @router.patch(
     "/{project_id}",
     response_model=ProjectResponse,
-    summary="Update a project (project owner)",
+    summary="Cập nhật dự án (chủ sở hữu dự án)",
 )
 def update_project_endpoint(
     payload: ProjectUpdate,
@@ -82,7 +82,7 @@ def update_project_endpoint(
 @router.delete(
     "/{project_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete a project (project owner)",
+    summary="Xóa dự án (chủ sở hữu dự án)",
 )
 def delete_project_endpoint(
     project: Project = Depends(require_project_owner),
@@ -94,7 +94,7 @@ def delete_project_endpoint(
 @router.get(
     "/{project_id}/members",
     response_model=list[ProjectMemberResponse],
-    summary="List project members (project member)",
+    summary="Danh sách thành viên dự án (thành viên dự án)",
 )
 def list_members_endpoint(
     project: Project = Depends(require_project_member),
@@ -108,7 +108,7 @@ def list_members_endpoint(
     "/{project_id}/members",
     response_model=ProjectMemberResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Add a project member (project owner)",
+    summary="Thêm thành viên dự án (chủ sở hữu dự án)",
 )
 def add_member_endpoint(
     payload: ProjectMemberCreate,
@@ -122,7 +122,7 @@ def add_member_endpoint(
 @router.delete(
     "/{project_id}/members/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Remove a project member (project owner; cannot remove last owner)",
+    summary="Xóa thành viên dự án (chủ sở hữu; không xóa được chủ sở hữu cuối cùng)",
 )
 def remove_member_endpoint(
     user_id: int,

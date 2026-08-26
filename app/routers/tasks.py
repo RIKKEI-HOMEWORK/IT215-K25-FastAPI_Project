@@ -17,15 +17,15 @@ from app.services.task_service import (
     update_task,
 )
 
-project_tasks_router = APIRouter(prefix="/projects/{project_id}/tasks", tags=["Tasks"])
-tasks_router = APIRouter(prefix="/tasks", tags=["Tasks"])
+project_tasks_router = APIRouter(prefix="/projects/{project_id}/tasks", tags=["Công việc"])
+tasks_router = APIRouter(prefix="/tasks", tags=["Công việc"])
 
 
 @project_tasks_router.post(
     "",
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Create a task (project member; assignee must belong to the project)",
+    summary="Tạo công việc (thành viên dự án; người được giao phải thuộc dự án)",
 )
 def create_task_endpoint(
     payload: TaskCreate,
@@ -39,15 +39,15 @@ def create_task_endpoint(
 @project_tasks_router.get(
     "",
     response_model=list[TaskResponse],
-    summary="List project tasks with filters, search, and pagination",
+    summary="Danh sách công việc của dự án, có lọc, tìm kiếm và phân trang",
 )
 def list_tasks_endpoint(
-    status_filter: TaskStatus | None = Query(default=None, alias="status"),
-    priority: TaskPriority | None = Query(default=None),
-    assignee_id: int | None = Query(default=None),
-    search: str | None = Query(default=None, description="Search by task title"),
-    limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    status_filter: TaskStatus | None = Query(default=None, alias="status", description="Lọc theo trạng thái"),
+    priority: TaskPriority | None = Query(default=None, description="Lọc theo mức ưu tiên"),
+    assignee_id: int | None = Query(default=None, description="Lọc theo người được giao"),
+    search: str | None = Query(default=None, description="Tìm theo tiêu đề công việc"),
+    limit: int = Query(default=50, ge=1, le=100, description="Số bản ghi tối đa"),
+    offset: int = Query(default=0, ge=0, description="Vị trí bắt đầu"),
     project: Project = Depends(require_project_member),
     db: Session = Depends(get_db),
 ) -> list[TaskResponse]:
@@ -67,7 +67,7 @@ def list_tasks_endpoint(
 @tasks_router.get(
     "/{task_id}",
     response_model=TaskResponse,
-    summary="Get a task (project member)",
+    summary="Lấy thông tin công việc (thành viên dự án)",
 )
 def get_task_endpoint(access: TaskAccess = Depends(require_task_member)) -> TaskResponse:
     return TaskResponse.model_validate(access.task)
@@ -76,7 +76,7 @@ def get_task_endpoint(access: TaskAccess = Depends(require_task_member)) -> Task
 @tasks_router.patch(
     "/{task_id}",
     response_model=TaskResponse,
-    summary="Update a task (owner: all fields; assignee: status only)",
+    summary="Cập nhật công việc (chủ sở hữu: mọi trường; người được giao: chỉ trạng thái)",
 )
 def update_task_endpoint(
     payload: TaskUpdate,
@@ -90,7 +90,7 @@ def update_task_endpoint(
 @tasks_router.delete(
     "/{task_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete a task (project owner only)",
+    summary="Xóa công việc (chỉ chủ sở hữu dự án)",
 )
 def delete_task_endpoint(
     access: TaskAccess = Depends(require_task_member),
@@ -103,7 +103,7 @@ def delete_task_endpoint(
     "/{task_id}/comments",
     response_model=CommentResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Add a comment to a task (project member)",
+    summary="Thêm bình luận cho công việc (thành viên dự án)",
 )
 def add_comment_endpoint(
     payload: CommentCreate,
@@ -118,12 +118,12 @@ def add_comment_endpoint(
     "/{task_id}/attachments",
     response_model=AttachmentResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Upload a file attachment to a task (project member)",
+    summary="Tải tệp đính kèm lên công việc (thành viên dự án)",
 )
 def add_attachment_endpoint(
     access: TaskAccess = Depends(require_task_member),
     db: Session = Depends(get_db),
-    file: UploadFile = File(..., description="File to attach"),
+    file: UploadFile = File(..., description="Tệp cần đính kèm"),
 ) -> AttachmentResponse:
     attachment = add_attachment(db, access.task, access.user, file)
     return AttachmentResponse.model_validate(attachment)

@@ -7,20 +7,20 @@ class AppError(Exception):
 
 
 class BadRequestError(AppError):
-    def __init__(self, message: str = "Bad request") -> None:
+    def __init__(self, message: str = "Yêu cầu không hợp lệ") -> None:
         super().__init__(400, "BAD_REQUEST", message)
 
 
 class UnauthorizedError(AppError):
-    def __init__(self, message: str = "Could not validate credentials") -> None:
+    def __init__(self, message: str = "Không thể xác thực thông tin đăng nhập") -> None:
         super().__init__(401, "UNAUTHORIZED", message)
 
 
 class ForbiddenError(AppError):
-    def __init__(self, message: str = "Insufficient permissions") -> None:
+    def __init__(self, message: str = "Không đủ quyền truy cập") -> None:
         super().__init__(403, "FORBIDDEN", message)
 
 
 class NotFoundError(AppError):
-    def __init__(self, message: str = "Resource not found") -> None:
+    def __init__(self, message: str = "Không tìm thấy tài nguyên") -> None:
         super().__init__(404, "NOT_FOUND", message)

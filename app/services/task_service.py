@@ -23,7 +23,7 @@ def ensure_assignee_in_project(db: Session, project_id: int, assignee_id: int | 
         return
     membership = get_membership(db, project_id, assignee_id)
     if membership is None:
-        raise BadRequestError("Assignee must be a project member")
+        raise BadRequestError("Người được giao việc phải là thành viên dự án")
 
 
 def create_task(db: Session, project: Project, payload: TaskCreate) -> Task:
@@ -77,12 +77,12 @@ def _assert_can_update_task(
         return
     if task.assignee_id == user.id and fields.issubset(ASSIGNEE_PATCH_FIELDS):
         return
-    raise ForbiddenError("Insufficient permissions to update this task")
+    raise ForbiddenError("Không đủ quyền để cập nhật công việc này")
 
 
 def _assert_can_delete_task(membership: ProjectMember) -> None:
     if membership.role != ProjectMemberRole.OWNER:
-        raise ForbiddenError("Only a project owner can delete a task")
+        raise ForbiddenError("Chỉ chủ sở hữu dự án mới được xóa công việc")
 
 
 def update_task(
@@ -123,13 +123,13 @@ def add_comment(db: Session, task: Task, author: User, payload: CommentCreate) -
 
 def add_attachment(db: Session, task: Task, uploader: User, file: UploadFile) -> TaskAttachment:
     if not file.filename:
-        raise BadRequestError("Filename is required")
+        raise BadRequestError("Tên tệp là bắt buộc")
 
     contents = file.file.read()
     if not contents:
-        raise BadRequestError("Uploaded file is empty")
+        raise BadRequestError("Tệp tải lên đang trống")
     if len(contents) > settings.MAX_UPLOAD_BYTES:
-        raise BadRequestError("File exceeds the maximum upload size")
+        raise BadRequestError("Tệp vượt quá dung lượng tối đa cho phép")
 
     original_name = Path(file.filename).name
     stored_name = f"{uuid4().hex}_{original_name}"

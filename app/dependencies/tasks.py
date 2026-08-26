@@ -22,7 +22,7 @@ class TaskAccess:
 def get_task_or_404(task_id: int, db: Session) -> Task:
     task = db.get(Task, task_id)
     if task is None:
-        raise NotFoundError("Task not found")
+        raise NotFoundError("Không tìm thấy công việc")
     return task
 
 
@@ -34,5 +34,5 @@ def require_task_member(
     task = get_task_or_404(task_id, db)
     membership = get_membership(db, task.project_id, current_user.id)
     if membership is None:
-        raise ForbiddenError("Not a project member")
+        raise ForbiddenError("Bạn không phải thành viên của dự án")
     return TaskAccess(task=task, membership=membership, user=current_user)

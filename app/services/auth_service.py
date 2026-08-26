@@ -19,8 +19,8 @@ from app.schemas.user import UserCreate
 def register_user(db: Session, payload: UserCreate) -> User:
     existing = db.scalar(select(User).where(User.email == payload.email))
     if existing is not None:
-        raise BadRequestError("Email already registered")
-
+        raise BadRequestError("Email đã được đăng ký")
+    
     user = User(
         email=payload.email,
         full_name=payload.full_name,
@@ -37,13 +37,13 @@ def register_user(db: Session, payload: UserCreate) -> User:
 def authenticate_user(db: Session, email: str, password: str) -> User:
     user = db.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(password, user.password_hash):
-        raise UnauthorizedError("Invalid email or password")
+        raise UnauthorizedError("Email hoặc mật khẩu không đúng")
     if not user.is_active:
-        raise UnauthorizedError("Inactive user")
+        raise UnauthorizedError("Tài khoản đã bị vô hiệu hóa")
     return user
 
 
-def issue_tokens(user: User) -> TokenResponse:
+def create_tokens(user: User) -> TokenResponse:
     return TokenResponse(
         access_token=create_access_token(user.id),
         refresh_token=create_refresh_token(user.id),
@@ -54,21 +54,21 @@ def refresh_tokens(db: Session, refresh_token: str) -> TokenResponse:
     try:
         payload = decode_token(refresh_token)
     except ValueError as exc:
-        raise UnauthorizedError("Invalid refresh token") from exc
+        raise UnauthorizedError("Refresh token không hợp lệ") from exc
 
     if payload.get("type") != TOKEN_TYPE_REFRESH:
-        raise UnauthorizedError("Invalid token type")
+        raise UnauthorizedError("Loại token không hợp lệ")
 
     subject = payload.get("sub")
     try:
         user_id = int(subject)
     except (TypeError, ValueError) as exc:
-        raise UnauthorizedError("Invalid refresh token") from exc
+        raise UnauthorizedError("Refresh token không hợp lệ") from exc
 
     user = db.get(User, user_id)
     if user is None or not user.is_active:
-        raise UnauthorizedError("Invalid refresh token")
-    return issue_tokens(user)
+        raise UnauthorizedError("Refresh token không hợp lệ")
+    return create_tokens(user)
 
 
 def list_users(

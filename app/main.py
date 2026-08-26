@@ -21,7 +21,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    summary="Team Project Management API",
+    summary="API quản lý dự án nhóm",
     lifespan=lifespan,
 )
 
@@ -42,6 +42,6 @@ app.include_router(project_tasks_router)
 app.include_router(tasks_router)
 
 
-@app.get("/", tags=["Health"], summary="Health check")
+@app.get("/", tags=["Hệ thống"], summary="Kiểm tra trạng thái hệ thống")
 def health_check() -> dict[str, str]:
     return {"status": "ok", "service": settings.PROJECT_NAME}

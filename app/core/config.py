@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables and .env."""
+    """Cấu hình ứng dụng, đọc từ biến môi trường và file .env."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    PROJECT_NAME: str = "Team Project Management API"
+    PROJECT_NAME: str = "API Quản lý Dự án Nhóm"
     DEBUG: bool = False
 
     CORS_ORIGINS: list[str] = ["*"]

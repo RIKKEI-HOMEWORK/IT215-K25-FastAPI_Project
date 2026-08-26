@@ -33,7 +33,7 @@ def seed() -> None:
         admin = get_or_create_user(
             db,
             email="admin@example.com",
-            full_name="System Admin",
+            full_name="Quản trị hệ thống",
             role=UserRole.ADMIN,
         )
         alice = get_or_create_user(
@@ -56,11 +56,11 @@ def seed() -> None:
         )
         db.flush()
 
-        project = db.scalar(select(Project).where(Project.name == "Website Redesign"))
+        project = db.scalar(select(Project).where(Project.name == "Thiết kế lại website"))
         if project is None:
             project = Project(
-                name="Website Redesign",
-                description="Sample project for the Team Project Management API",
+                name="Thiết kế lại website",
+                description="Dự án mẫu cho API quản lý dự án nhóm",
                 owner_id=alice.id,
             )
             db.add(project)
@@ -88,15 +88,15 @@ def seed() -> None:
         existing_task = db.scalar(
             select(Task).where(
                 Task.project_id == project.id,
-                Task.title == "Draft homepage wireframes",
+                Task.title == "Phác thảo wireframe trang chủ",
             )
         )
         if existing_task is None:
             now = datetime.now(timezone.utc)
             task_wireframe = Task(
                 project_id=project.id,
-                title="Draft homepage wireframes",
-                description="Create low-fidelity wireframes for the new homepage.",
+                title="Phác thảo wireframe trang chủ",
+                description="Tạo wireframe độ trung thực thấp cho trang chủ mới.",
                 assignee_id=bob.id,
                 status=TaskStatus.IN_PROGRESS,
                 priority=TaskPriority.HIGH,
@@ -104,8 +104,8 @@ def seed() -> None:
             )
             task_copy = Task(
                 project_id=project.id,
-                title="Write landing page copy",
-                description="Draft marketing copy for the hero section.",
+                title="Viết nội dung trang đích",
+                description="Soạn nội dung marketing cho phần hero.",
                 assignee_id=carol.id,
                 status=TaskStatus.TODO,
                 priority=TaskPriority.MEDIUM,
@@ -113,8 +113,8 @@ def seed() -> None:
             )
             task_done = Task(
                 project_id=project.id,
-                title="Set up staging environment",
-                description="Provision staging and share credentials with the team.",
+                title="Thiết lập môi trường staging",
+                description="Cấp môi trường staging và chia sẻ thông tin truy cập với nhóm.",
                 assignee_id=alice.id,
                 status=TaskStatus.DONE,
                 priority=TaskPriority.LOW,
@@ -126,15 +126,15 @@ def seed() -> None:
                 TaskComment(
                     task_id=task_wireframe.id,
                     author_id=alice.id,
-                    content="Please share the first draft by Friday.",
+                    content="Vui lòng gửi bản nháp đầu tiên trước thứ Sáu.",
                 )
             )
 
         db.commit()
-        print("Seed completed.")
-        print(f"  Admin : {admin.email} / {SEED_PASSWORD}")
-        print(f"  Users : {alice.email}, {bob.email}, {carol.email} / {SEED_PASSWORD}")
-        print("  Project: Website Redesign (owner: Alice, members: Bob, Carol)")
+        print("Đã tạo dữ liệu mẫu.")
+        print(f"  Quản trị : {admin.email} / {SEED_PASSWORD}")
+        print(f"  Người dùng : {alice.email}, {bob.email}, {carol.email} / {SEED_PASSWORD}")
+        print("  Dự án: Thiết kế lại website (chủ sở hữu: Alice, thành viên: Bob, Carol)")
     except Exception:
         db.rollback()
         raise

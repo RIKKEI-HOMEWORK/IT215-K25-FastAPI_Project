@@ -68,9 +68,9 @@ def add_project_member(
 ) -> ProjectMember:
     user = db.get(User, payload.user_id)
     if user is None:
-        raise NotFoundError("User not found")
+        raise NotFoundError("Không tìm thấy người dùng")
     if not user.is_active:
-        raise BadRequestError("Cannot add an inactive user")
+        raise BadRequestError("Không thể thêm người dùng đã bị vô hiệu hóa")
 
     existing = db.scalar(
         select(ProjectMember).where(
@@ -79,7 +79,7 @@ def add_project_member(
         )
     )
     if existing is not None:
-        raise BadRequestError("User is already a project member")
+        raise BadRequestError("Người dùng đã là thành viên của dự án")
 
     member = ProjectMember(
         project_id=project.id,
@@ -100,7 +100,7 @@ def remove_project_member(db: Session, project: Project, user_id: int) -> None:
         )
     )
     if member is None:
-        raise NotFoundError("Project member not found")
+        raise NotFoundError("Không tìm thấy thành viên dự án")
 
     if member.role == ProjectMemberRole.OWNER:
         owner_count = db.scalar(
@@ -112,7 +112,7 @@ def remove_project_member(db: Session, project: Project, user_id: int) -> None:
             )
         )
         if owner_count == 1:
-            raise BadRequestError("Cannot remove the last owner")
+            raise BadRequestError("Không thể xóa chủ sở hữu cuối cùng của dự án")
 
         if project.owner_id == user_id:
             next_owner = db.scalar(

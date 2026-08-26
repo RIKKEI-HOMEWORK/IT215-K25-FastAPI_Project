@@ -8,13 +8,13 @@ from app.models.user import User
 from app.schemas.user import UserResponse
 from app.services.auth_service import list_users
 
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(prefix="/users", tags=["Người dùng"])
 
 
 @router.get(
     "/me",
     response_model=UserResponse,
-    summary="Get current user profile",
+    summary="Lấy hồ sơ người dùng hiện tại",
 )
 def read_me(current_user: User = Depends(get_current_user)) -> UserResponse:
     return UserResponse.model_validate(current_user)
@@ -23,14 +23,14 @@ def read_me(current_user: User = Depends(get_current_user)) -> UserResponse:
 @router.get(
     "",
     response_model=list[UserResponse],
-    summary="List users (admin)",
+    summary="Danh sách người dùng (quản trị viên)",
 )
 def read_users(
-    search: str | None = Query(default=None, description="Search by email or full name"),
-    role: UserRole | None = Query(default=None),
-    is_active: bool | None = Query(default=None),
-    limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    search: str | None = Query(default=None, description="Tìm theo email hoặc họ tên"),
+    role: UserRole | None = Query(default=None, description="Lọc theo vai trò"),
+    is_active: bool | None = Query(default=None, description="Lọc theo trạng thái hoạt động"),
+    limit: int = Query(default=50, ge=1, le=100, description="Số bản ghi tối đa"),
+    offset: int = Query(default=0, ge=0, description="Vị trí bắt đầu"),
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ) -> list[UserResponse]:

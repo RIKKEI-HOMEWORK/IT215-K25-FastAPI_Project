@@ -10,10 +10,10 @@ from app.models.project import Project, ProjectMember
 from app.models.user import User
 
 
-def get_project_or_404(project_id: int, db: Session) -> Project:
+def get_project(project_id: int, db: Session) -> Project:
     project = db.get(Project, project_id)
     if project is None:
-        raise NotFoundError("Project not found")
+        raise NotFoundError("Không tìm thấy dự án")
     return project
 
 
@@ -31,10 +31,10 @@ def require_project_member(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Project:
-    project = get_project_or_404(project_id, db)
+    project = get_project(project_id, db)
     membership = get_membership(db, project_id, current_user.id)
     if membership is None:
-        raise ForbiddenError("Not a project member")
+        raise ForbiddenError("Bạn không phải thành viên của dự án")
     return project
 
 
@@ -43,8 +43,8 @@ def require_project_owner(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> Project:
-    project = get_project_or_404(project_id, db)
+    project = get_project(project_id, db)
     membership = get_membership(db, project_id, current_user.id)
     if membership is None or membership.role != ProjectMemberRole.OWNER:
-        raise ForbiddenError("Project owner required")
+        raise ForbiddenError("Yêu cầu quyền chủ sở hữu dự án")
     return project
